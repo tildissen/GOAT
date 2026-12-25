@@ -925,3 +925,17 @@ Senaste beslutet står sist. Se [README.md](README.md) för hur loggen fungerar.
   - Med poäng kommer ingen ruta, för där finns inget att spara. Poängen dras direkt som förut.
   - Testat i persona-spel i AW, vanligt spel och Familjespel på Safari-ytan för iPhone 13 och iPhone SE: inga fel, ingen skärm behövde scrollas.
 - **Var i koden:** `giveSips()`, `takeBackSips()`, `flushPending()` och åtgärden `resolve_given` i [`src/lib/engine.ts`](../../src/lib/engine.ts), `pending` och `givenChoice` i [`src/lib/types.ts`](../../src/lib/types.ts), `GivenPrompt` i [`src/components/game/Screens.tsx`](../../src/components/game/Screens.tsx), `.given-overlay` i [`src/app/globals.css`](../../src/app/globals.css).
+
+---
+
+## 2026-12-25 – Databasen pausades
+
+### B118. Daglig väckning så att databasen inte pausas
+- **Beslut:** Tilda märkte två gånger (10 och 25 december) att sidan visade "Något gick fel, försök igen" när man skulle skapa ett spel.
+- **Varför:** Supabase gratisplan pausar databasen när den inte har använts på ungefär en vecka. Då svarar den inte förrän någon startar den igen, och det tar ett par minuter.
+- **Tillägg (av Claude):**
+  - Claude startade databasen via Supabase-connectorn.
+  - Vercel anropar nu `/api/keepalive` en gång om dygnet (06:17 UTC). Anropet läser korten i databasen, så den räknas som använd och pausas inte. Samtidigt rensas spel och bilder som är äldre än 12 timmar.
+  - Det kostar inget: dagliga cron-jobb ingår i Vercels gratisplan.
+  - Alternativet är att uppgradera Supabase till en betald plan, där databasen aldrig pausas.
+- **Var i koden:** [`vercel.json`](../../vercel.json), [`src/app/api/keepalive/route.ts`](../../src/app/api/keepalive/route.ts), `keepAlive()` i [`src/lib/game-service.ts`](../../src/lib/game-service.ts).

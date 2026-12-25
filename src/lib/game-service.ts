@@ -157,3 +157,11 @@ export async function uploadPhoto(
   const action: Action = purpose === 'selfie' ? { type: 'set_selfie', url } : { type: 'upload_photo', url };
   return performAction(code, playerId, token, action);
 }
+
+/** Väckning (B118): läser databasen så att Supabase inte pausar den, och rensar gamla spel. */
+export async function keepAlive() {
+  const store = getStore();
+  await store.cleanup(new Date(Date.now() - MAX_GAME_AGE_MS));
+  const cards = await store.loadCards();
+  return { ok: true, cards: cards.length, at: new Date().toISOString() };
+}
