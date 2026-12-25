@@ -152,12 +152,18 @@ const PART_MIX = [
   { vem: 2, bild: 0, direkt: 1, trivia: 0, utmaning: 3, minigame: 2, kaos: 2 },
 ];
 
+/** Dirty (B119): del 1–2 tar korten från del 3 (cheeky), del 3–4 korten från del 4 (dirty). */
+const DIRTY_CATEGORY: Category[] = ['cheeky', 'cheeky', 'dirty', 'dirty'];
+
 /**
  * Bygger 4 delar à 10 kort enligt PART_MIX.
+ * dirty = versionen Dirty: bara kort från del 3–4 (och trivia, minigames och "framtid"), men fortfarande 4 delar.
  */
-export function buildDeck(allCards: CardRow[], customs: CustomCard[], rng: Rng) {
+export function buildDeck(allCards: CardRow[], customs: CustomCard[], rng: Rng, dirty = false) {
   // Korten för AW och Familjespel används bara i "Bygg eget spel".
-  const cards = allCards.filter((c) => !c.occasion);
+  const cards = allCards.filter(
+    (c) => !c.occasion && (!dirty || !c.category || c.category === 'framtid' || levelOf(c) >= 3),
+  );
   const used = new Set<string>();
 
   const take = (pool: CardRow[], count: number): CardRow[] => {
@@ -189,11 +195,13 @@ export function buildDeck(allCards: CardRow[], customs: CustomCard[], rng: Rng) 
 
   const deck: DeckCard[][] = [];
   for (let p = 1; p <= PARTS; p++) {
-    const cat = PART_CATEGORY[p - 1];
+    const cat = (dirty ? DIRTY_CATEGORY : PART_CATEGORY)[p - 1];
+    // Hur vilda korten får vara i den här delen: som delens nummer, eller 3–4 i Dirty.
+    const level = dirty ? (p <= 2 ? 3 : 4) : p;
     const ofCat = (pool: CardRow[]) => pool.filter((c) => c.category === cat);
     const framtid = (pool: CardRow[]) => pool.filter((c) => c.category === 'framtid');
-    const upTo = (pool: CardRow[]) => pool.filter((c) => levelOf(c) <= p);
-    const exact = (pool: CardRow[]) => pool.filter((c) => levelOf(c) === p);
+    const upTo = (pool: CardRow[]) => pool.filter((c) => levelOf(c) <= level);
+    const exact = (pool: CardRow[]) => pool.filter((c) => levelOf(c) === level);
 
     const mix = PART_MIX[p - 1];
     // De vildaste utmaningarna (X och Y, lag) först i de sista delarna.
@@ -242,7 +250,7 @@ export function presetIds(deck: DeckCard[][]): string[] {
  * Har en sorts kort tagit slut (färre oanvända kvar än förra omgången behövde) får de komma igen.
  */
 export function freshDeck(
-  state: Pick<GameState, 'mode' | 'occasion' | 'customCards' | 'playedIds' | 'deck'>,
+  state: Pick<GameState, 'mode' | 'occasion' | 'customCards' | 'playedIds' | 'deck' | 'version'>,
   cards: CardRow[],
   restart: boolean,
   rng: Rng,
@@ -250,7 +258,7 @@ export function freshDeck(
   const build = (pool: CardRow[]) =>
     state.mode === 'custom'
       ? buildCustomDeck(pool, state.customCards, rng, state.occasion)
-      : buildDeck(pool, state.customCards, rng);
+      : buildDeck(pool, state.customCards, rng, state.version === 'dirty');
   if (!restart || !state.playedIds?.length) return { deck: build(cards), playedBase: restart ? [] : undefined };
   const played = new Set(state.playedIds);
   const lastRound = new Set(presetIds(state.deck));

@@ -6,6 +6,7 @@ export async function POST(req: Request) {
     const body = await readJson(req);
     const occasion = body.occasion === 'aw' || body.occasion === 'familj' ? body.occasion : 'fest';
     const scoring = body.scoring === 'poang' ? 'poang' : 'klunkar';
-    return createGame(str(body.name), body.mode === 'custom' ? 'custom' : 'classic', occasion, scoring);
+    const version = body.version === 'dirty' ? 'dirty' : 'original';
+    return createGame(str(body.name), body.mode === 'custom' ? 'custom' : 'classic', occasion, scoring, version);
   });
 }

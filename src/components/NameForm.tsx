@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { api, saveCreds } from '@/lib/client';
-import type { Occasion, Scoring } from '@/lib/types';
+import type { GameVersion, Occasion, Scoring } from '@/lib/types';
 import { Icon, Screen, type IconName } from './ui';
 
 /** Formuläret för både "skapa" (bara namn) och "joina" (kod + namn). */
@@ -24,6 +24,7 @@ export default function NameForm({
   const [busy, setBusy] = useState(false);
   const [occasion, setOccasion] = useState<Occasion | null>(null);
   const [scoring, setScoring] = useState<Scoring>('klunkar');
+  const [version, setVersion] = useState<GameVersion>('original');
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -33,7 +34,7 @@ export default function NameForm({
     if (custom && !occasion) return setError('Välj tillfälle');
     setBusy(true);
     try {
-      const res = mode === 'create' ? await api.create(name, custom ? 'custom' : 'classic', occasion ?? undefined, occasion === 'familj' ? 'poang' : scoring) : await api.join(code, name);
+      const res = mode === 'create' ? await api.create(name, custom ? 'custom' : 'classic', occasion ?? undefined, occasion === 'familj' ? 'poang' : scoring, custom ? undefined : version) : await api.join(code, name);
       saveCreds(res.code, { playerId: res.playerId, token: res.token });
       router.push(`/spel/${res.code}`);
     } catch (err) {
@@ -97,6 +98,26 @@ export default function NameForm({
             )}
           </>
         )}
+        {mode === 'create' && !custom && (
+          <>
+            <p className="field-label">Vilken version?</p>
+            <div className="occasions scoring" role="radiogroup" aria-label="Version">
+              {VERSIONS.map((o) => (
+                <button
+                  key={o.key}
+                  type="button"
+                  role="radio"
+                  aria-checked={version === o.key}
+                  className={`occasion${version === o.key ? ' selected' : ''}`}
+                  onClick={() => setVersion(o.key)}
+                >
+                  <strong>{o.label}</strong>
+                  <span>{o.desc}</span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
         {mode === 'join' && (
           <>
             <label className="field-label" htmlFor="code">
@@ -148,4 +169,10 @@ const OCCASIONS: { key: Occasion; icon: IconName; label: string; desc: string }[
 const SCORINGS: { key: Scoring; label: string; desc: string }[] = [
   { key: 'klunkar', label: 'Klunkar', desc: 'Den som vägrar dricker. Klunkar går att spara.' },
   { key: 'poang', label: 'Poäng', desc: 'Samla poäng i stället för att dricka. Flest poäng vinner.' },
+];
+
+/** Vanligt spel: Original eller Dirty (B119). */
+const VERSIONS: { key: GameVersion; label: string; desc: string }[] = [
+  { key: 'original', label: 'Original', desc: 'Börjar lugnt och blir vildare för varje del.' },
+  { key: 'dirty', label: 'Dirty', desc: 'Bara de vildaste korten – från första kortet.' },
 ];

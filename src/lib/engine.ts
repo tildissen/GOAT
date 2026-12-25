@@ -1,5 +1,5 @@
 import { CARDS_PER_PART, PARTS, presetIds, shuffle, type Rng } from './deck';
-import type { Action, Current, CustomCard, CustomKind, DeckCard, GameMode, GameState, Occasion, Scoring, Player, PublicState } from './types';
+import type { Action, Current, CustomCard, CustomKind, DeckCard, GameMode, GameState, GameVersion, Occasion, Scoring, Player, PublicState } from './types';
 
 export const MIN_PLAYERS = 3;
 export const MAX_PLAYERS = 15;
@@ -60,10 +60,11 @@ export function newPlayer(id: string, name: string, now: number): Player {
   };
 }
 
-export function newGameState(host: Player, mode: GameMode = 'classic', occasion?: Occasion, scoring?: Scoring): GameState {
+export function newGameState(host: Player, mode: GameMode = 'classic', occasion?: Occasion, scoring?: Scoring, version?: GameVersion): GameState {
   return {
     mode,
     ...(mode === 'custom' ? { occasion: occasion ?? 'fest', scoring: occasion === 'familj' ? 'poang' : (scoring ?? 'klunkar') } : {}),
+    ...(mode === 'classic' && version === 'dirty' ? { version: 'dirty' as const } : {}),
     status: 'lobby',
     hostId: host.id,
     players: [host],

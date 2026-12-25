@@ -51,6 +51,7 @@ export default function Lobby({ state, view, isLeader, busy, act, code }: GamePr
 
       <div className="sub-label">
         {state.mode === 'custom' && `Bygg eget spel · ${OCCASION_LABEL[state.occasion ?? 'fest']}${state.occasion !== 'familj' && state.scoring === 'poang' ? ' · Poäng' : ''} · `}
+        {state.mode !== 'custom' && state.version === 'dirty' && 'Dirty · '}
         {state.players.length} spelare · minst {MIN_PLAYERS}
       </div>
       <div className="players">

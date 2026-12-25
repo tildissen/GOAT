@@ -483,3 +483,33 @@ for (const [mode, occasion] of [['classic', undefined], ['custom', 'aw'], ['cust
   }
 }
 console.log('Nya kort vid Börja om!: OK');
+// Dirty (B119): bara kort från del 3–4 (plus trivia, minigames och framtid), men 4 delar à 10 kort.
+for (let seed = 1; seed <= 60; seed++) {
+  const { deck, challengePool } = buildDeck(cards, [], makeRng(seed), true);
+  assert.equal(deck.length, PARTS, 'Dirty: fel antal delar');
+  deck.forEach((part, i) => assert.equal(part.length, CARDS_PER_PART, `Dirty: del ${i + 1} har ${part.length} kort`));
+  const byId = new Map(cards.map((c) => [String(c.id), c]));
+  for (const c of deck.flat()) {
+    const row = byId.get(c.id)!;
+    assert.ok(!row.category || ['cheeky', 'dirty', 'framtid'].includes(row.category), `Dirty: mildare kort med: ${row.category} ${row.text}`);
+  }
+  assert.ok(challengePool.length > 0, 'Dirty: inga utmaningskort att dra');
+  assert.ok(challengePool.every((c) => c.level >= 3), 'Dirty: milda utmaningskort');
+}
+// Original är oförändrat: del 1 har milda kort.
+assert.ok(buildDeck(cards, [], makeRng(1)).deck[0].some((c) => cards.find((x) => String(x.id) === c.id)?.category === 'casual'), 'Original saknar del 1-kort');
+// Börja om! i Dirty fungerar också.
+{
+  const rng = makeRng(3);
+  let deck = freshDeck({ mode: 'classic', version: 'dirty', customCards: [], playedIds: [], deck: [] }, cards, false, rng).deck.deck;
+  let played = presetIds(deck);
+  for (let r = 0; r < 6; r++) {
+    const next = freshDeck({ mode: 'classic', version: 'dirty', customCards: [], playedIds: played, deck }, cards, true, rng);
+    deck = next.deck.deck;
+    deck.forEach((part) => assert.equal(part.length, CARDS_PER_PART, 'Dirty omstart: fel antal kort'));
+    played = [...new Set([...(next.playedBase ?? []), ...presetIds(deck)])];
+  }
+}
+assert.equal(newGameState(newPlayer('a', 'A', 0), 'classic', undefined, undefined, 'dirty').version, 'dirty');
+assert.equal(newGameState(newPlayer('a', 'A', 0), 'custom', 'aw', undefined, 'dirty').version, undefined, 'Dirty gäller bara vanligt spel');
+console.log('Dirty: OK');
