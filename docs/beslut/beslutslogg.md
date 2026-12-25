@@ -939,3 +939,16 @@ Senaste beslutet står sist. Se [README.md](README.md) för hur loggen fungerar.
   - Det kostar inget: dagliga cron-jobb ingår i Vercels gratisplan.
   - Alternativet är att uppgradera Supabase till en betald plan, där databasen aldrig pausas.
 - **Var i koden:** [`vercel.json`](../../vercel.json), [`src/app/api/keepalive/route.ts`](../../src/app/api/keepalive/route.ts), `keepAlive()` i [`src/lib/game-service.ts`](../../src/lib/game-service.ts).
+### B119. Två versioner av vanligt spel: Original och Dirty
+- **Beslut:** När man skapar ett spel väljer man mellan två versioner, Original och Dirty. Dirty har bara kort från del 3 och 4, men är uppdelat i fyra delar som vanligt. Upplägget är detsamma, med egna frågor och allt annat. Det enda som skiljer är vilka kort som väljs.
+- **Tillägg (av Claude):**
+  - På "Skapa G.O.A.T." finns valet **Vilken version?** med två rutor:
+    - Original: "Börjar lugnt och blir vildare för varje del." Det är förvalt.
+    - Dirty: "Bara de vildaste korten – från första kortet."
+  - Lobbyn visar "Dirty ·" när man spelar Dirty.
+  - I Dirty tar del 1–2 korten från del 3 (cheeky) och del 3–4 korten från del 4 (dirty). Trivia, minigames och "framtid"-frågor är med som vanligt.
+  - Stegringen av klunkar, sparataket och kortmixen per del är som i Original.
+  - Utmaningskorten man drar är också bara från del 3–4.
+  - Gäller bara vanligt spel, inte "Bygg eget spel".
+  - Det finns få utmaningar (12) och bildkort (3) från del 3–4. Ett Dirty-spel räcker, men vid "Börja om!" kommer samma utmaningar och bildkort snabbt igen. Skriv gärna fler sådana kort.
+- **Var i koden:** `GameVersion` och `version` i [`src/lib/types.ts`](../../src/lib/types.ts), `buildDeck()` (`dirty`) och `freshDeck()` i [`src/lib/deck.ts`](../../src/lib/deck.ts), `newGameState()` i [`src/lib/engine.ts`](../../src/lib/engine.ts), `VERSIONS` i [`src/components/NameForm.tsx`](../../src/components/NameForm.tsx), [`src/app/api/games/route.ts`](../../src/app/api/games/route.ts).

@@ -3,6 +3,8 @@ export type Category = 'casual' | 'party' | 'cheeky' | 'dirty' | 'framtid';
 export type Occasion = 'fest' | 'aw' | 'familj';
 /** Klunkar eller (minus)poäng. */
 export type Scoring = 'klunkar' | 'poang';
+/** Vanligt spel: Original (del 1–4 som vanligt) eller Dirty (bara kort från del 3–4, B119). */
+export type GameVersion = 'original' | 'dirty';
 /** 'regelkoll' läggs in i leken av spelet självt, en slumpad stund efter ett regelkort (B106). */
 export type CardKind = 'vem' | 'direkt' | 'trivia' | 'utmaning' | 'minigame' | 'bild' | 'kaos' | 'regelkoll';
 
@@ -135,6 +137,8 @@ export interface GameState {
   occasion?: Occasion;
   /** "Bygg eget spel" med AW eller Fest: klunkar (förvalt) eller poäng. Familjespel har alltid poäng. */
   scoring?: Scoring;
+  /** Vanligt spel: Original eller Dirty (B119). Saknas = Original. */
+  version?: GameVersion;
   lastTurnId: string | null;
   seq: number;
   /** Senaste valen som gjorts, så att alla ser vad någon valde (inget fusk). */
